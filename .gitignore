@@ -1,0 +1,19 @@
+# Build output
+/build/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+
+# Compiled shaders
+*.spv
+*.cso
+*.metallib
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+.cache/
+.DS_Store
+Thumbs.db
