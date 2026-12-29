@@ -1,0 +1,25 @@
+add_executable(gea_tests backend_test.cpp)
+target_link_libraries(gea_tests PRIVATE gea doctest::doctest)
+gea_set_warnings(gea_tests)
+add_test(NAME unit COMMAND gea_tests)
+
+if(GEA_SMOKE_TESTS)
+    # Really open a window and draw. Any message from the Vulkan validation layer is a failure.
+    foreach(window IN ITEMS GLFW SDL3)
+        foreach(gfx IN ITEMS OPENGL VULKAN)
+            if(GEA_WINDOW_${window} AND GEA_GFX_${gfx})
+                string(TOLOWER "${window}" window_name)
+                string(TOLOWER "${gfx}" gfx_name)
+                set(test smoke_${window_name}_${gfx_name})
+                add_test(NAME ${test}
+                    COMMAND sandbox --window ${window_name} --gfx ${gfx_name} --frames 30)
+                set_tests_properties(${test} PROPERTIES
+                    TIMEOUT 30 FAIL_REGULAR_EXPRESSION "vulkan validation\\]")
+            endif()
+        endforeach()
+    endforeach()
+    if(TARGET 01_glfw_opengl_triangle)
+        add_test(NAME smoke_01_glfw_opengl_triangle COMMAND 01_glfw_opengl_triangle 30)
+        set_tests_properties(smoke_01_glfw_opengl_triangle PROPERTIES TIMEOUT 30)
+    endif()
+endif()

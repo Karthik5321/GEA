@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xvfb xorg-dev libwayland-dev wayland-protocols \
+            libxkbcommon-dev libegl-dev libgl-dev libgl1-mesa-dri mesa-vulkan-drivers \
+            vulkan-validationlayers
+      - run: cmake --preset ci -DGEA_SMOKE_TESTS=ON
+      - run: cmake --build --preset ci
+      - run: xvfb-run -a ctest --preset ci -j2
+
+  windows: # no GPU drivers on the runner, so unit tests only
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DGEA_WERROR=ON
+      - run: cmake --build build --config Debug --parallel
+      - run: ctest --test-dir build -C Debug --output-on-failure
